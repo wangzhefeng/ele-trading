@@ -8,21 +8,10 @@ from ele_trading.user_side_dispatch.algorithms.user_side_bess_dispatch_cvxpy imp
 from ele_trading.user_side_dispatch.interfaces import (
     CvxpBESSDispatchInput,
     CvxpBESSProfile,
-    UserSideBESSParams,
 )
 from ele_trading.utils.io import read_yaml
 
-
-def _bess() -> UserSideBESSParams:
-    return UserSideBESSParams(
-        capacity=10.0,
-        soc_min=0.0,
-        soc_max=10.0,
-        p_ch_max=5.0,
-        p_dis_max=5.0,
-        eta_ch=1.0,
-        eta_dis=1.0,
-    )
+from tests.user_side_dispatch.helpers import ideal_bess
 
 
 def test_data_provider_package_exports_cvxp_builders_without_stale_loader():
@@ -41,7 +30,7 @@ def test_cvxp_dispatch_charges_from_grid_before_high_price_discharge():
         demand_load=[10.0, 10.0, 10.0],
         ele_prices=[0.1, 1.0, 1.0],
         ele_types=["valley", "peak", "peak"],
-        bess=_bess(),
+        bess=ideal_bess(),
         initial_soc=0.0,
         max_demand_price=0.0,
         freq_minutes=60,
@@ -74,7 +63,7 @@ def test_cvxp_dispatcher_solve_matches_function_wrapper():
         demand_load=[10.0, 10.0, 10.0],
         ele_prices=[0.1, 1.0, 1.0],
         ele_types=["valley", "peak", "peak"],
-        bess=_bess(),
+        bess=ideal_bess(),
         initial_soc=0.0,
         max_demand_price=0.0,
         freq_minutes=60,
@@ -124,7 +113,7 @@ def test_cvxp_dispatcher_profiles_keep_result_shape(profile, transform_capacity)
         demand_load=[10.0, 8.0, 12.0, 9.0],
         ele_prices=[0.2, 0.3, 1.0, 0.4],
         ele_types=["valley", "flat", "peak", "flat"],
-        bess=_bess(),
+        bess=ideal_bess(),
         initial_soc=5.0,
         max_demand_price=10.0,
         freq_minutes=60,

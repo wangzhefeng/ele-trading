@@ -1,8 +1,8 @@
 # 电力交易算法架构
 
-`ele-trading` 是面向虚拟电厂和电力市场交易的研究型算法原型。当前活动代码位于 `src/ele_trading/`，通过 `app/` 入口与 `configs/` 配置形成数据、预测、场景、头寸、运行、结算和回测闭环。
+`ele-trading` 的 `dev` 分支专用于电力市场交易算法的开发与验证，面向虚拟电厂等市场参与者。核心代码位于 `src/ele_trading/`，由 `app/` 入口和 `configs/` 配置装配。
 
-平级包 `src/investment_estimation/` 是独立、自包含的投资收益测算模块，不属于本文和 v5 电力市场交易设计的范围；其能力与用法见该包自身 README。
+交易策略围绕已有资源和合约，覆盖预测、场景生成、头寸管理、运行优化、结算与回测。收益评价关注套利净收益、履约成本和策略风险。市场仿真与用户侧调度作为独立研究模块保留，不进入默认交易流程。
 
 ## 文档导航
 
@@ -11,10 +11,10 @@
 | [策略算法框架详细设计 v6](docs/策略算法框架详细设计-v6.md) | 当前代码事实、算法审计、未退出项、目标架构和下一开发路线 | 唯一在研设计 |
 | [策略算法框架详细设计 v3](docs/策略算法框架详细设计-v3.md) | 已批准的领域边界、配置和优化内核决策 | 架构决策记录 |
 | [策略算法框架详细设计 v4](docs/策略算法框架详细设计-v4.md) | P0 算法增强与 P1/P2 的历史溯源 | 历史设计 |
-| [应用入口说明](app/README.md) | 活动与归档入口 | 使用说明 |
+| [应用入口说明](app/README.md) | 交易、优化及用户侧入口 | 使用说明 |
 | [配置目录说明](configs/README.md) | 当前配置与加载边界 | 使用说明 |
 | [测试目录说明](tests/README.md) | 测试范围、命令和验证口径 | 验证说明 |
-| v0/v1/v2 与需量预测 v0 | 历史方案 | 仅供追溯，非当前规范 |
+| v0/v1/v2/v5 | 原地归档 | 仅供追溯，非当前规范 |
 
 协作准则见 [AGENTS.md](AGENTS.md)；`CLAUDE.md` 仅提供指针，不另立规则副本。
 
@@ -23,7 +23,7 @@
 1. 形成可验证的电力市场交易算法工程闭环。
 2. 统一数据时间、预测来源、场景概率、储能物理状态、结算分项和决策追踪。
 3. 为储能套利、MPC、风险优化、日前/日内运行和 walk-forward 回测提供可复用基线。
-4. 在 v5 中先完成报价—成交—履约、运行主链接线、真实数据校准和经济验收，再决定是否设计 v6。
+4. 按 v6 路线完善报价、成交与履约流程，统一资源运行与结算输入，并以真实数据校准和验证策略。
 
 ## 当前活动链路
 
@@ -60,9 +60,8 @@ ele-trading/
 │   ├── backtest/              # walk-forward 回测与指标
 │   ├── user_side_dispatch/    # 用户侧/分布式/CVXPY 调度（独立领域能力）
 │   └── utils/                 # 时间、数据对齐、IO、数值和日志工具
-├── src/investment_estimation/ # 平级、自包含的投资收益测算包
 ├── app/                       # 项目级入口
-├── configs/                   # 活动与归档入口配置
+├── configs/                   # 交易、优化及用户侧入口配置
 ├── data/                      # 样例、fixture 和兼容数据
 ├── docs/                      # v6 当前路线、v3 架构决策和历史资料
 ├── tests/                     # 单元、集成、结构和入口测试
@@ -95,25 +94,30 @@ ele-trading/
 从项目根目录运行：
 
 ```bash
-uv sync --extra dev
-uv run python app/optimization/run_bess_arbitrage.py
-uv run python app/optimization/run_mpc_demo.py
-uv run python app/optimization/run_two_stage_skeleton.py
-uv run python app/trading/run_pipeline.py
-uv run python app/trading/run_backtest.py
+uv sync --locked --extra dev --extra weather --extra archived-user-side
+# 首次运行 demo 时准备样例；已有同名数据请跳过，生成器会覆盖同名 CSV。
+mkdir -p data/trading/prices
+cp -n tests/fixtures/prices/*.csv data/trading/prices/
+uv run --no-sync python -c "from ele_trading.trading.demo_fixtures import main; main()"
+uv run --no-sync python app/optimization/run_bess_arbitrage.py
+uv run --no-sync python app/optimization/run_mpc_demo.py
+uv run --no-sync python app/optimization/run_two_stage_skeleton.py
+uv run --no-sync python app/trading/run_pipeline.py
+uv run --no-sync python app/trading/run_backtest.py
 ```
 
-完整入口、配置和归档边界分别见 [app/README.md](app/README.md) 与 [configs/README.md](configs/README.md)。
+可选研究工具（Jupyter、Matplotlib、Seaborn）按需加装 `--extra research`。入口与配置见 [app/README.md](app/README.md) 与 [configs/README.md](configs/README.md)。
 
 ## 验证
 
-完整仓库测试：
+从干净工作区运行（无需准备 demo 数据）：
 
 ```bash
-uv run python -m pytest -q
+uv sync --locked --extra dev --extra weather --extra archived-user-side
+uv run --no-sync python -m pytest -q -o addopts= -W error::RuntimeWarning
 ```
 
-完整仓库验证快照与生产边界见 [v6 §8](docs/策略算法框架详细设计-v6.md)。2026-08-08 的全仓命令 `env -u PYTHONPATH UV_CACHE_DIR=.uv_cache uv run pytest -q -W error::RuntimeWarning` 结果为 `789 passed, 4 skipped, 5 deselected, 11 warnings`；这不是永久测试数量，也不证明生产效果。
+[测试分层](tests/README.md)区分领域、集成和性能验证。工程回归不证明生产效果，验收条件见 [v6 §8](docs/策略算法框架详细设计-v6.md)。
 
 ## 当前实现状态
 
@@ -121,7 +125,7 @@ uv run python -m pytest -q
 - 预测时间契约、场景概率、BESS 运行计划、结算分项和事件链完整性已有活动测试保护。
 - 市场配置、结算和价格角色已插件化；头寸、运行和报价策略尚未成为完整的 MarketProfile 可替换策略；规则驱动 Bid→Award→资源履约→结算闭环属于 v6 后续批次。
 - 配置为六子对象组合式 typed config + `schema_version`；BESS 物理核、目标组件、求解出口与结果提取已四层拆分。
-- 用户侧调度已恢复为独立领域能力；需量控制的经济规则待业务侧确认（见需量预测 v0 方案待确认问题）。
+- 用户侧调度已恢复为独立领域能力；需量控制的经济规则待业务侧确认。
 
 ## 数据边界
 

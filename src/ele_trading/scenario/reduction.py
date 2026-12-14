@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 import numpy as np
-import pandas as pd
 from scipy.spatial.distance import cdist
 
 from .contracts import Scenario, ScenarioSet

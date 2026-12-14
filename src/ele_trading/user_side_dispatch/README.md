@@ -40,7 +40,6 @@ PV、Wind 和组合可再生场景通过 adapter 映射到统一 renewable 内�
 
 - 市场交易主链不转出本包 API；本包也不依赖市场模式、市场结算或回测；
 - `app/user_side_dispatch/`、`configs/user_side_dispatch/` 和 `tests/user_side_dispatch/` 是活动独立领域的正式入口、配置和回归范围；
-- 本包不包含投资收益测算代码；
 - 需量结算口径、合同需量等业务规则仍待确认；当前不是生产已验证能力。
 
 领域隔离由 v3 D-001 规定；市场交易的当前开发路线见 [v6](../../../docs/策略算法框架详细设计-v6.md)，不将用户侧能力重新并入市场主链。

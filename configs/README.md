@@ -10,7 +10,7 @@
 | `markets/single_settlement.yaml` | 单结算加载器和默认交易链 | 市场、场景、BESS、DR、月度与求解参数 |
 | `markets/dual_settlement.yaml` | 双结算加载器和结算规则测试 | 结算时段、偏差带和中长期回收参数 |
 
-当前市场 YAML 由相应 `config_loader` 加载，并对 typed config 执行未知字段、缺失字段和取值校验。单结算配置为 schema v1 六区段组合式 typed config（market/scenario/bess/dr/monthly/solver + `schema_version`，v3 D-003）；旧扁平格式已由 `scripts/migrate_market_config_v3.py` 一次性迁移，不再被 loader 接受。
+当前市场 YAML 由相应 `config_loader` 加载，并对 typed config 执行未知字段、缺失字段和取值校验。单结算配置只接受 `schema_version: 1` 和 `market`、`scenario`、`bess`、`dr`、`monthly`、`solver` 六个区段（v3 D-003）。旧扁平格式不再支持，配置示例见 [single_settlement.yaml](markets/single_settlement.yaml)。
 
 ## 用户侧配置（独立领域能力，v3 M6 恢复）
 
@@ -23,10 +23,6 @@
 
 用户侧为独立领域能力，这些配置不进入市场交易链。
 
-## 平级包边界
-
-`src/investment_estimation/` 使用自己的包内配置和文档。本目录不复制其配置清单，也不把它纳入 `src/ele_trading/` 的配置契约。
-
 ## 当前配置纪律
 
 - YAML 读取统一通过项目的 `read_yaml` 边界。
@@ -38,10 +34,12 @@
 
 ## 运行与验证
 
+请先按[根目录说明](../README.md)准备依赖和示例数据。
+
 ```bash
-uv run python app/optimization/run_bess_arbitrage.py
-uv run python app/trading/run_pipeline.py
-uv run python -m pytest -q tests/test_yaml_config_loading.py tests/trading tests/markets
+uv run --no-sync python app/optimization/run_bess_arbitrage.py
+uv run --no-sync python app/trading/run_pipeline.py
+uv run --no-sync python -m pytest -q tests/architecture/test_config_loading.py tests/trading tests/markets
 ```
 
-已批准的配置边界见 [v3](../docs/策略算法框架详细设计-v3.md)，当前配置缺口、报价 capability 和后续 schema 影响见 [v6 §13、§14](../docs/策略算法框架详细设计-v6.md)。
+已批准的配置边界见 [v3](../docs/策略算法框架详细设计-v3.md)，当前配置缺口、报价 capability 和后续 schema 影响见 [v6 §6、§7](../docs/策略算法框架详细设计-v6.md)。

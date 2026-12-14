@@ -37,7 +37,6 @@
 ### 1.3 非目标
 
 - 不在图中复制安装命令、完整 API、配置默认值或测试数量。
-- 不展示本轮范围外的平级包 `src/investment_estimation/`。
 - 不把未接主链的双结算插件、市场数字孪生或用户侧调度画成活动交易流程。
 - 不把 synthetic fixture、模拟账单、治理 dry-run 画成正式结算、正式验收或生产晋级能力。
 - 不把“已有代码和测试”夸大为“真实市场校准完成”或“具备生产切换资格”。
@@ -54,8 +53,6 @@
 | 活动交易主链 | 价格接受者资源优化：预测、场景、头寸、日前/日内、单结算、对账、回测验收 | 模式接口化分层 + V6 profile/资源契约 | 工程级主链；plan-only，无真实申报接口 |
 | `market_simulation/` | 离线市场数字孪生与策略实验 | 当前实际只 import 共享 `optimization`；不得依赖交易、回测或具体市场插件 | 离线物理/行为原型；N-1 未入 SCUC 可行域，生产晋级未完成 |
 | `user_side_dispatch/` | 用户侧风光储、分布式和 CVXPY 调度 | 只依赖 `utils/`，与活动市场主链零代码依赖 | 独立可运行领域能力；落地电价合成已实现，需量经济规则待确认 |
-
-`src/investment_estimation/` 不属于本轮 `src/ele_trading/` 架构图范围，技术图和业务图均不展示。
 
 ### 2.2 包职责与 V6 增量
 
@@ -282,8 +279,6 @@ SCUC 未消费最小停机/停机成本/可再生/备用输入，SCED 未消费�
 ### 4.4 技术图禁止表达
 
 ```text
-investment_estimation
-src/ele_trading/capacity_planning
 trading/contracts
 trading/config_loader
 trading/settlement_mengxi
@@ -486,7 +481,6 @@ synthetic → 正式结算 / 正式验收 / 生产晋级
 - [ ] `market_simulation` 独立展示 SCED/SCUC、LMP/uplift、N-1、报价/ABM/MARL 和 policy guard，并标注物理/校准缺口。
 - [ ] `market_simulation` 只连接真实共享依赖，不连接活动交易或回测。
 - [ ] `user_side_dispatch` 独立展示（含落地电价合成），并明确只依赖 `utils`。
-- [ ] 两图不展示范围外 `investment_estimation`。
 - [ ] 业务图保留七阶段、15 分钟和单结算活动主线。
 - [ ] 业务图包含输入准入、场景准入门、Bid→Award 工程链、资源级实测重解、对账和五门验收。
 - [ ] 业务图以无连接独立能力带展示市场仿真和用户侧调度。
@@ -498,7 +492,6 @@ synthetic → 正式结算 / 正式验收 / 生产晋级
 两图中以下内容应为零命中：
 
 ```text
-investment_estimation
 trading/contracts
 trading/config_loader
 settlement_mengxi
@@ -506,7 +499,6 @@ market_mengxi.yaml
 configs/trading
 trading/backtest
 trading/metrics
-src/ele_trading/capacity_planning
 蒙西单结算口径
 ```
 
@@ -547,7 +539,7 @@ synthetic → 正式结算 / 正式验收 / 生产晋级
 - [ ] app 报告 `unsavedChanges=false`。
 - [ ] 两个 `.tldraw` 的 `db.sqlite` 均包含完整形状记录和更新后必需文本。
 - [ ] 权威副本只位于 `docs/arch/`，无临时截图或工作副本进入 Git diff。
-- [ ] `tests/test_structure_layers.py` 通过，包含 `market_simulation` 和 `user_side_dispatch` 独立性守卫。
+- [ ] `tests/architecture/test_dependencies.py` 通过，包含 `market_simulation` 和 `user_side_dispatch` 独立性守卫。
 - [ ] `git diff --check` 通过。
 
 ---

@@ -1,13 +1,6 @@
-"""Inactive user-side wind/PV/BESS dispatch archive (用户侧风光储调度模块).
+"""用户侧风光储调度是独立的活动领域，通过本包使用，不由市场交易主链导出。
 
-该模块合并了原 ``data_provider.todo``(样例构建)与 ``optimization.todo``
-(调度求解器 + 契约),统一为 ``ele_trading.user_side_dispatch``。归档状态
-不变:活动 v2 API 不导出本包,消费方必须显式 import
-``ele_trading.user_side_dispatch`` 路径。
-
-CVXPY-backed APIs are loaded only when their specific archived name is
-requested, so importing the archive or a PuLP-backed archived module remains
-possible without the optional dependency.
+CVXPY 接口按需加载；导入本包或使用 PuLP 调度不需要安装 CVXPY。
 """
 
 from importlib import import_module

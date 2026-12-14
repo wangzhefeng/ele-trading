@@ -41,20 +41,22 @@ def test_rolling_mpc_output():
 
 
 def test_15min_granularity():
-    """dt=0.25 时 MPC 单窗口可正确求解。"""
+    """单步窗口的 SOC 与收益均按实际电量计算。"""
     result = solve_one_mpc_window(
-        SAMPLE_PRICES[:8], soc0=5.0, horizon=8, dt=0.25,
+        [100.0], soc0=5.0, horizon=1, dt=0.25, eta_dis=1.0, deg_cost=0.0,
     )
-    assert result['obj'] > 0
+    assert result["p_dis"] == pytest.approx(3.0)
+    assert result["soc_next"] == pytest.approx(4.25)
+    assert result["obj"] == pytest.approx(75.0)
 
 
 def test_default_fraction_backward_compat():
     """terminal_soc_fraction=0.0（默认）时行为应同无终端约束。"""
     result_default = solve_one_mpc_window(SAMPLE_PRICES[:6], soc0=1.5, horizon=6)
     result_explicit = solve_one_mpc_window(SAMPLE_PRICES[:6], soc0=1.5, horizon=6, terminal_soc_fraction=0.0)
-    # obj 可能因 solver 等价解而接近但不一定相等；验证两结果都存在即可
-    assert result_default['obj'] > 0
-    assert result_explicit['obj'] > 0
+    assert result_default["obj"] == pytest.approx(result_explicit["obj"])
+    assert result_default["soc_terminal"] == pytest.approx(1.0)
+    assert result_explicit["soc_terminal"] == pytest.approx(1.0)
 
 
 def test_mpc_window_matches_arbitrage_on_full_horizon():

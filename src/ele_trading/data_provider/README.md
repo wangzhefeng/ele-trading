@@ -1,6 +1,6 @@
 # data_provider — 数据接入与质量边界
 
-本模块把市场、资产、气象和实测功率输入转换为当前活动算法可消费的数据结构。投资测算 case 和独立用户侧样例不属于本模块活动 API。
+本模块把市场、资产、气象和实测功率输入转换为当前活动算法可消费的数据结构。独立用户侧样例不属于本模块活动 API。
 
 ## 当前文件
 
@@ -27,7 +27,7 @@
 
 - 市场快照携带 `market`、`scope_type`、`scope_id`、`as_of`、`version` 和 `quality_flags`。
 - `is_observation` 必须是无缺失的布尔列；只有显式 `False` 的预测行可以晚于 `as_of`。
-- `build_trading_case_dataset()` 直接构造 `MarketDataSnapshot`，不经过投资测算 builder。
-- 通用实测负荷和新能源功率使用 `ObservedPowerSeries`，不复用投资 profile 类型。
+- `build_trading_case_dataset()` 直接构造 `MarketDataSnapshot`。
+- 通用实测负荷和新能源功率使用 `ObservedPowerSeries`。
 
 这些是当前代码和测试保护的行为。真实数据目录、发布/可用时刻、责任、许可和版本策略是 [v6 V5-10](../../../docs/策略算法框架详细设计-v6.md) 的未完成工作。

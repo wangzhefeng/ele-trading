@@ -2,8 +2,7 @@
 
 v3 M2（D-003）：YAML 按 market/scenario/bess/dr/monthly/solver 六个区段
 装配到同名 typed config 子对象；字段级取值校验在各子对象
-``__post_init__`` 中完成；旧扁平格式经
-``scripts/migrate_market_config_v3.py`` 转换，不做双格式兼容。
+``__post_init__`` 中完成。仅支持六区段格式，不接受旧扁平配置。
 """
 
 from __future__ import annotations
@@ -47,8 +46,8 @@ def load_market_config(path: str | Path) -> MarketConfig:
     if version != CURRENT_SCHEMA_VERSION:
         raise ValueError(
             f"schema_version must be {CURRENT_SCHEMA_VERSION}; "
-            f"got {version!r} (legacy flat configs must be migrated with "
-            "scripts/migrate_market_config_v3.py)"
+            f"got {version!r}. See configs/markets/single_settlement.yaml "
+            "for the supported format."
         )
 
     section_names = set(raw) - {"schema_version"}

@@ -33,13 +33,16 @@ def test_enforce_terminal_soc():
 def test_no_terminal_soc():
     """不强制终端 SOC 时，SOC 应自然演化。"""
     result = solve_bess_arbitrage(SAMPLE_PRICES, soc0=5.0, enforce_terminal_soc=False)
+    assert result["soc"][-1] == pytest.approx(1.0)
     assert result['objective'] > 0
 
 
 def test_15min_granularity():
-    """dt=0.25 时应可正确求解。"""
-    result = solve_bess_arbitrage(SAMPLE_PRICES[:8], dt=0.25)
-    assert result['objective'] > 0
+    """3 MW 放电 15 分钟，电量为 0.75 MWh。"""
+    result = solve_bess_arbitrage([100.0], dt=0.25, soc0=5.0, eta_dis=1.0, deg_cost=0.0)
+    assert result["p_dis"] == pytest.approx([3.0])
+    assert result["soc"][-1] == pytest.approx(4.25)
+    assert result["objective"] == pytest.approx(75.0)
 
 
 def test_typed_interface():

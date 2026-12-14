@@ -13,27 +13,24 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pulp>=3.3.0",
-    "pyomo>=6.10.0",
     "pandas>=3.0.2",
     "numpy>=2.4.4",
     "pyyaml>=6.0.3",
     "requests>=2.33.1",
     "scipy>=1.11.0",
     "rainflow>=3.2.0",
-    "pvlib>=0.10.0",
-    "windpowerlib>=0.2.0",
-    "jupyter>=1.1.1",
-    "pyscipopt>=6.1.0",
-    "matplotlib>=3.10.8",
-    "numba>=0.65.0",
     "openpyxl>=3.1.5",
-    "seaborn>=0.13.2",
     "scikit-learn>=1.8.0",
     "statsmodels>=0.14.0",
     "lightgbm>=4.7.0",
 ]
 
 [project.optional-dependencies]
+research = [
+  "jupyter>=1.1.1",
+  "matplotlib>=3.10.8",
+  "seaborn>=0.13.2",
+]
 archived-user-side = [
   "cvxpy>=1.9.0",
 ]
@@ -52,6 +49,7 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 cache_dir = "tests/.pytest_cache"
 markers = [
+    "integration: cross-module workflows and application entrypoints",
     "slow: performance/budget tests skipped by default (run explicitly with -m slow)",
 ]
 addopts = "-m 'not slow'"

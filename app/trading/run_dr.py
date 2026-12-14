@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from _bootstrap import DATA_TRADING, MARKET_CONFIG_YAML, SAMPLE_BESS
 
-import numpy as np
 import pandas as pd
 
 from ele_trading.trading.demo_fixtures import (

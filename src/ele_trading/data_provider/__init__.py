@@ -1,8 +1,7 @@
 """data_provider 包公开入口：交易数据接入与质量边界。
 
 职责：把市场、气象和资产输入转换为带 ``as_of`` 与版本信息的活动交易数据
-（``MarketDataSnapshot``）。投资测算 case 与用户侧样例不属于活动 API，
-归档于 ``todo/`` 子包。
+（``MarketDataSnapshot``）。用户侧样例由 ``user_side_dispatch`` 提供。
 
 分层说明：
 - 契约与类型：``contracts``（MarketDataSnapshot）、``schemas``、``asset_data``；

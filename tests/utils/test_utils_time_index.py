@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -13,6 +14,8 @@ from ele_trading.utils.time_index import (
     generate_days,
     generate_hours,
     generate_quarters,
+    infer_dt_hours,
+    monthly_kwh,
     generate_time_points,
     process_time_index,
     start_of_this_bess_cycle,
@@ -114,3 +117,21 @@ def test_package_time_entrypoints_are_available():
     """根 utils 入口应导出时间工具。"""
     assert utils.generate_5mins is generate_5mins
     assert utils.process_time_index is process_time_index
+
+
+def test_infer_dt_hours():
+    """infer_dt_hours 应正确推断小时级步长。"""
+    idx = pd.date_range('2024-01-01', periods=48, freq='h')
+    assert abs(infer_dt_hours(idx) - 1.0) < 1e-9
+
+    idx_15min = pd.date_range('2024-01-01', periods=96, freq='15min')
+    assert abs(infer_dt_hours(idx_15min) - 0.25) < 1e-9
+
+
+def test_monthly_kwh():
+    """monthly_kwh 应按月汇总电量。"""
+    idx = pd.date_range('2024-01-01', periods=744, freq='h')  # 31 days
+    kw = np.ones(744) * 100.0
+    result = monthly_kwh(idx, kw, 1.0)
+    assert len(result) == 1
+    assert abs(result.iloc[0] - 74400.0) < 1e-6

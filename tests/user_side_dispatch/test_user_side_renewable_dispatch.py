@@ -1,7 +1,6 @@
 import pytest
 
 from ele_trading.user_side_dispatch import (
-    UserSideBESSParams,
     UserSidePVExportParams,
     UserSideRenewableBESSDispatchInput,
     UserSideRenewableDispatchInput,
@@ -21,17 +20,7 @@ from ele_trading.user_side_dispatch.adapters.dispatch_adapters import (
     run_user_side_wind_pv_bess_dispatch,
 )
 
-
-def _bess() -> UserSideBESSParams:
-    return UserSideBESSParams(
-        capacity=10.0,
-        soc_min=0.0,
-        soc_max=10.0,
-        p_ch_max=5.0,
-        p_dis_max=5.0,
-        eta_ch=1.0,
-        eta_dis=1.0,
-    )
+from tests.user_side_dispatch.helpers import ideal_bess
 
 
 def test_wind_dispatch_exports_surplus_and_limits_grid_import_peak():
@@ -102,7 +91,7 @@ def test_wind_bess_dispatch_charges_surplus_wind_and_later_discharges():
         export=UserSidePVExportParams(allow_export=False, sell_price=0.0),
         demand_charge_rate=0.0,
         step_hours=1.0,
-        bess=_bess(),
+        bess=ideal_bess(),
         initial_soc=0.0,
         terminal_soc_target=0.0,
     )
@@ -143,7 +132,7 @@ def test_wind_pv_bess_dispatch_preserves_sources_and_matches_renewable_bess():
         export=UserSidePVExportParams(allow_export=False, sell_price=0.0),
         demand_charge_rate=0.0,
         step_hours=1.0,
-        bess=_bess(),
+        bess=ideal_bess(),
         initial_soc=0.0,
         terminal_soc_target=0.0,
     )
@@ -181,7 +170,7 @@ def test_wind_pv_bess_dispatch_rejects_mismatched_source_lengths():
                 export=UserSidePVExportParams(allow_export=False, sell_price=0.0),
                 demand_charge_rate=0.0,
                 step_hours=1.0,
-                bess=_bess(),
+                bess=ideal_bess(),
                 initial_soc=0.0,
             )
         )

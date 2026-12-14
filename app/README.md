@@ -2,22 +2,16 @@
 
 `app/` 存放 `src/ele_trading/` 的项目级可运行脚本。入口只负责配置解析、依赖装配、样例输入构造和输出展示；核心约束、目标函数、市场规则和数据处理算法必须位于业务包中。
 
-平级包 `src/investment_estimation/` 使用自己的包内入口和文档，不在本清单中展开。
-
 ## 运行约定
 
-从项目根目录运行：
+从项目根目录运行。交易和套利示例所需的数据准备见[根目录说明](../README.md)。
 
 ```bash
-uv sync
-uv run python app/<category>/<script_name>.py
+uv sync --locked --extra dev --extra weather --extra archived-user-side
+uv run --no-sync python app/<category>/<script_name>.py
 ```
 
-活动 PuLP 模型使用项目已安装的 CBC 求解路径。用户侧 CVXPY 入口需要额外安装：
-
-```bash
-uv sync --extra archived-user-side
-```
+活动 PuLP 模型使用项目已安装的 CBC 求解路径。上述命令已包含用户侧 CVXPY 入口需要的可选依赖。
 
 ## 活动入口
 
@@ -61,10 +55,8 @@ uv sync --extra archived-user-side
 
 ## 验证
 
-活动入口测试由 `tests/test_entry_scripts.py` 覆盖。当前入口边界见 [tests/README.md](../tests/README.md)，验证快照和下一开发路线见 [v6 §2、§6、§8](../docs/策略算法框架详细设计-v6.md)。
+活动入口测试由 `tests/integration/test_entry_scripts.py` 覆盖。当前入口边界见 [tests/README.md](../tests/README.md)，验证快照和下一开发路线见 [v6 §2、§6、§8](../docs/策略算法框架详细设计-v6.md)。
 
 ```bash
-uv run python -m pytest -q tests/test_entry_scripts.py
+uv run --no-sync python -m pytest -q tests/integration/test_entry_scripts.py
 ```
-
-该命令还会收集平级包入口用例；需要严格排除投资测算时，应按当前任务选择活动节点，并以 v6 §8 的验证口径记录结果。
